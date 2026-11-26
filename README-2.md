@@ -2,15 +2,9 @@
 
 Supporting analysis for a manuscript comparing HFHS and control mice (5 mice per group). It re-analyses pseudobulk differential expression results to ask whether pathway-level conclusions hold when **individual mice, not individual cells, are treated as the unit of replication**.
 
-> **Status: preliminary.** Results use an approximation of the Wald statistic (see [Limitations](#limitations)) and will be updated once native DESeq2 output is available.
+This repository implements a sample-aware method:
 
-## Background
-
-Reviewers criticised the original single-cell analysis (DESeq2/MAST on single cells) for effectively treating each cell as an independent sample, which inflates significance. The mouse-level pseudobulk DESeq2 analysis finds few genes at an adjusted p-value cutoff, so a DEG-list enrichment is not workable. The pathway tool used downstream (SCPA) is also cell-based.
-
-This repository implements a sample-aware alternative:
-
-1. Rank **all detected genes** per cell type by a Wald-type statistic (log2FC / SE), which keeps the direction and strength of change and does not need a significance cutoff.
+1. Rank **all detected genes** per cell type by a Wald-type statistic (log2FC / SE). 
 2. Run **preranked GSEA** on the mouse Hallmark gene sets.
 3. Compare the enriched pathways with the SCPA results. If similar, this is supplementary; if different, it replaces the SCPA analysis in the main figure.
 
@@ -76,22 +70,13 @@ Do the full sequence for one workbook before loading the next, since each run re
 ## Limitations
 
 - **Approximate statistic.** The Wald statistic is back-calculated from p-values, not taken from DESeq2's `stat` column, and assumes the p-values are from a DESeq2 Wald test. Replacing it with the native `stat` column is a one-line change in `wald_gsea.R`.
-- **Fold-change skew.** In several cell types (macrophage, cDC1, cDC2, ILC-like, Endo1; and Hand2- stroma in the opposite direction) most genes have a fold change of the same sign. The sign of the statistic comes from Seurat's `avg_log2FC`, so this reflects the exported fold changes (likely normalization or composition). Median-centering does not change gene order and therefore barely changes GSEA results. Results for these cell types are provisional.
-- **GSEA p-values are not mouse-level.** fgsea permutes genes and ignores gene-gene correlation, so its p-values are anti-conservative. NES, direction and consistency across cell types are the more reliable readouts.
 - **BH is recalculated, not native.** DESeq2 also applies independent filtering before BH, so the recalculated FDRs are slightly more conservative than a native run. The DEG lists are exploratory.
 - **Direction** (up/down in HFHS) depends on which group was ident.1 in the original analysis.
 
-## To do
-
-- [ ] Confirm `test.use` and ident.1/ident.2 with the original analysis
-- [ ] Rerun from the pseudobulk count matrix / native DESeq2 object (real `lfcSE` and `stat`, BH, size-factor normalization)
-- [ ] Compare NES with SCPA scores per pathway and cell type
-- [ ] Optional: permute mouse labels for mouse-level pathway p-values
 
 ## Authors / contact
 
-[Your name, lab, contact]
+Burak Koksal, Christian J. Bellisimo, Rosas-Benitez A., Patrycja Jazweic, Deborah M. Sloboda, Alexander G. Beristain 
+aberista@mail.ubc.ca
 
-## License
 
-[Choose a license, or note "All rights reserved" until publication]
