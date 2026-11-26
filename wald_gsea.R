@@ -1,6 +1,6 @@
 # ------------------------------------------------------------
 # Approximate-Wald ranked GSEA (mouse Hallmark) per cell type
-# Input : Burak's Excel workbook, one sheet per cell type
+# Input : Excel workbook, one sheet per cell type
 #         (Seurat FindMarkers output: p_val, avg_log2FC, pct.1, pct.2, p_val_adj)
 # Output: results/gsea_hallmark_all_celltypes.csv, results/qc_summary.csv,
 #         results/NES_heatmap.png
@@ -9,11 +9,11 @@ library(readxl); library(dplyr); library(tibble); library(purrr)
 library(ggplot2); library(msigdbr); library(fgsea)
 
 # ---- 1. SETTINGS (edit these) --------------------------------
-xlsx_path <- "path/to/burak_supplementary.xlsx"   # <- change me
+xlsx_path <- "path/to/DGE_supplementary.xlsx"  
 out_dir   <- "results"
 # Seurat's avg_log2FC is (ident.1 vs ident.2). pct.1 belongs to ident.1.
 # If ident.1 = control and ident.2 = HFHS, set flip <- TRUE so that
-# positive stat = UP in HFHS. Confirm this with Burak!
+# positive stat = UP in HFHS. 
 flip      <- FALSE
 p_floor   <- 1e-300      # avoids Inf when p underflows to 0
 min_size  <- 15; max_size <- 500
