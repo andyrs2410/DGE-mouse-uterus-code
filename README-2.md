@@ -76,7 +76,7 @@ Do the full sequence for one workbook before loading the next, since each run re
 
 ## Authors / contact
 
-Burak Koksal, Christian J. Bellisimo, Rosas-Benitez A., Patrycja Jazweic, Deborah M. Sloboda, Alexander G. Beristain 
+Burak Koksal, Christian J. Bellisimo, Andrea Rosas-Benitez, Patrycja Jazweic, Deborah M. Sloboda, Alexander G. Beristain 
 aberista@mail.ubc.ca
 
 
