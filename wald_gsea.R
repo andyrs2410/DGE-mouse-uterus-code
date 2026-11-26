@@ -88,12 +88,40 @@ cat("\nSignificant pathways (padj < 0.05) per cell type:\n")
 print(res |> filter(padj < 0.05) |> count(cell_type))
 
 # ---- 7. Quick overview plot: NES heatmap (* = padj < 0.05) ----------
-p <- ggplot(res, aes(cell_type, reorder(pathway, NES, FUN = mean), fill = NES)) +
-  geom_tile(color = "white") +
-  geom_text(data = filter(res, padj < 0.05), label = "*", size = 5) +
-  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0) +
-  labs(x = NULL, y = NULL, fill = "NES",
-       title = "Hallmark GSEA, approx. Wald-ranked (pseudobulk)") +
-  theme_minimal(base_size = 11) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-ggsave(file.path(out_dir, "NES_heatmap.png"), p, width = 9, height = 9, dpi = 300)
+library(dplyr); library(ggplot2)
+
+plot_nes_heatmap <- function(res, top_n = NULL, file, sig_cut = 0.05,
+                             title = "Hallmark GSEA, approx. Wald-ranked (pseudobulk)") {
+
+  # Rank pathways: significant in the most cell types first; ties -> larger mean |NES|
+  pathway_rank <- res |>
+    group_by(pathway) |>
+    summarise(n_sig = sum(padj < sig_cut, na.rm = TRUE),
+              mean_abs_nes = mean(abs(NES), na.rm = TRUE), .groups = "drop") |>
+    arrange(desc(n_sig), desc(mean_abs_nes))
+
+  keep <- if (is.null(top_n)) pathway_rank$pathway else head(pathway_rank$pathway, top_n)
+
+  d <- res |>
+    filter(pathway %in% keep) |>
+    mutate(pathway   = factor(pathway, levels = rev(keep)),   # rev -> rank 1 plotted at the TOP
+           cell_type = sub(" DEGs$", "", cell_type))
+
+  p <- ggplot(d, aes(cell_type, pathway, fill = NES)) +
+    geom_tile(color = "white") +
+    geom_text(data = filter(d, padj < sig_cut), label = "*", size = 5) +
+    scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b", midpoint = 0) +
+    labs(x = NULL, y = NULL, fill = "NES", title = title,
+         caption = paste0("* padj < ", sig_cut, ". Pathways ordered by number of cell types significant",
+                          if (!is.null(top_n)) paste0(" (top ", top_n, ")") else "", ".")) +
+    theme_minimal(base_size = 11) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+  ggsave(file, p, width = 9, height = if (is.null(top_n)) 9 else max(4, 0.35 * length(keep) + 2.5), dpi = 300)
+  invisible(p)
+}
+
+# ---- Make both versions -------------------------------------
+plot_nes_heatmap(res, top_n = NULL, file = file.path(out_dir, "NES_heatmap_all.png"))
+plot_nes_heatmap(res, top_n = 10,   file = file.path(out_dir, "NES_heatmap_top10.png"))
+
