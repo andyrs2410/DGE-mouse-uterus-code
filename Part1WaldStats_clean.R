@@ -1,9 +1,7 @@
 # ==============================================================
 # Pseudobulk ranked GSEA (approx. Wald) + BH DEGs + volcano + NES heatmaps
-# One script, run top to bottom, ONCE PER WORKBOOK.
+# One script, run top to bottom.
 #
-# Before each run: edit the 3 settings in section 0 (xlsx_path, out_dir, flip),
-# then Session > Restart R so nothing from the previous workbook lingers.
 #
 # Outputs (in out_dir):
 #   qc_summary.csv                      QC incl. skew check (median_stat, frac_positive)
@@ -17,18 +15,18 @@
 #   volcano_<cell_type>.png, volcano_all_celltypes.png
 # ==============================================================
 
-# ---- 0. SETTINGS (the only part you edit) ----------------------
+# ---- 0. SETTINGS ----------------------
 # One-time installs (run in the console, not every time):
 # install.packages(c("readxl","dplyr","tibble","purrr","ggplot2","msigdbr","ggrepel","writexl"))
 # BiocManager::install("fgsea")
 
-setwd("/Users/andyrosas/Labwork")
+setwd("workingdirectory")
 xlsx_path <- "DEseqcomparisonsubset.xlsx"     # workbook: all cell types, OR the stromal one
 
 out_dir   <- "results_subsetcells"       # use a DIFFERENT folder per workbook, e.g. "results_stroma"
 
 # Seurat's avg_log2FC is (ident.1 vs ident.2). If ident.1 = control, set TRUE so
-# positive = UP in HFHS. UNCONFIRMED: check with Burak before interpreting direction.
+# positive = UP in HFHS. 
 flip       <- FALSE
 
 fdr_cut    <- 0.05    # FDR threshold for DEG calls / heatmap stars
@@ -69,7 +67,7 @@ make_ranks <- function(df) {
 }
 ranked_df <- map(dat, make_ranks)
 
-# ---- 3. QC (read this before trusting anything) -----------------
+# ---- 3. QC  -----------------
 # Healthy: n_genes ~13-22k, n_at_p_floor ~0, frac_positive near 0.5, median_stat near 0.
 
 qc <- imap_dfr(ranked_df, function(df, nm) {
